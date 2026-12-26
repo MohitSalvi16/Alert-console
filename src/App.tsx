@@ -2,8 +2,8 @@ import { useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { AlertTable } from './components/AlertTable'
 import { DetailPanel } from './components/DetailPanel'
+import { FailureToast } from './components/FailureToast'
 import { FilterBar } from './components/FilterBar'
-import { Toasts } from './components/Toasts'
 import { mockSave } from './data/mockSave'
 import type { SaveFn } from './data/mockSave'
 import { filterAlerts } from './state/filterAlerts'
@@ -11,7 +11,7 @@ import { useAlerts } from './state/useAlerts'
 import { NO_FILTERS } from './types'
 
 export default function App({ save = mockSave }: { save?: SaveFn }) {
-  const { alerts, pending, failedNotes, toasts, announcement, resolveAlert, dismissToast } =
+  const { alerts, pending, failedNotes, failedIds, announcement, resolveAlert, dismissToast } =
     useAlerts(save)
   const [filters, setFilters] = useState(NO_FILTERS)
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -95,7 +95,7 @@ export default function App({ save = mockSave }: { save?: SaveFn }) {
       <p className="sr-only" role="status">
         {announcement}
       </p>
-      <Toasts toasts={toasts} onDismiss={dismissToast} />
+      <FailureToast alertIds={failedIds} onDismiss={dismissToast} />
     </div>
   )
 }

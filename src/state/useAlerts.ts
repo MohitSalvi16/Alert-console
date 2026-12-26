@@ -41,9 +41,9 @@ export function useAlerts(save: SaveFn) {
     alerts,
     pending,
     failedNotes: state.failedNotes,
-    toasts: state.toasts,
+    failedIds: state.failedIds,
     announcement: state.announcement,
     resolveAlert,
-    dismissToast: (toastId: string) => dispatch({ type: 'toastDismissed', toastId }),
+    dismissToast: () => dispatch({ type: 'toastDismissed' }),
   }
 }

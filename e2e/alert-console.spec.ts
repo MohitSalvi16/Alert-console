@@ -153,3 +153,24 @@ test('fits small screens and brings the panel into view', async ({ page }) => {
   await expect(panel(page).getByRole('button', { name: 'Resolve' })).toBeInViewport()
   await expect(panel(page).getByRole('heading', { name: 'AL-042' })).toBeInViewport()
 })
+
+test('many failed saves share one toast that never blocks the form', async ({ page }) => {
+  await page.evaluate(() => (Math.random = () => 0.1))
+  await page.getByRole('checkbox').check()
+  const buttons = page.locator('.row-resolve')
+  const labels = await buttons.evaluateAll((all) =>
+    all.slice(0, 10).map((b) => b.getAttribute('aria-label')!),
+  )
+  for (const name of labels) {
+    await page.getByRole('button', { name }).click()
+    await note(page).fill('done')
+    await save(page).click()
+    await expect(page.locator('.toast')).toContainText(name.replace('Resolve ', ''))
+  }
+  await expect(page.locator('.toast')).toHaveCount(1)
+
+  await page.setViewportSize({ width: 390, height: 700 })
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  await save(page).click({ timeout: 3000 })
+  await expect(note(page)).toHaveCount(0)
+})

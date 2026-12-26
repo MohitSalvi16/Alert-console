@@ -48,10 +48,10 @@ describe('alertsReducer', () => {
     const failed = run(initial, start('A', true), { type: 'saveFailed', id: 'A' })
     expect(selectVisibleAlerts(failed)).toEqual(initial.alerts)
     expect(failed.failedNotes).toEqual({ A: 'fixed' })
-    expect(failed.toasts).toHaveLength(1)
+    expect(failed.failedIds).toEqual(['A'])
 
     const retried = run(failed, start('A', true))
     expect(retried.failedNotes).toEqual({})
-    expect(retried.toasts).toEqual([])
+    expect(retried.failedIds).toEqual([])
   })
 })

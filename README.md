@@ -19,11 +19,11 @@ The browser tests use your installed Chrome. Before the first run, get the other
 | --- | --- |
 | `src/App.tsx` | Holds filters and selection, wires the pieces together |
 | `src/state/useAlerts.ts` | Runs saves and exposes alerts to the UI |
-| `src/state/alertsReducer.ts` | Pure state transitions for saves, rollback and toasts |
+| `src/state/alertsReducer.ts` | Pure state transitions for saves, rollback and failures |
 | `src/state/filterAlerts.ts` | AND filtering and newest-first sorting |
 | `src/data/` | Seeded mock alerts and the 800 ms mock save |
 | `e2e/` | Browser tests, including accessibility scans |
-| `src/components/` | Table, filter bar, detail panel, resolve form, toasts |
+| `src/components/` | Table, filter bar, detail panel, resolve form, error toast |
 
 ## Decisions
 

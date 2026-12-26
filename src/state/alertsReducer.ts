@@ -8,19 +8,14 @@ export interface PendingSave {
   optimistic: boolean
 }
 
-export interface Toast {
-  id: string
-  alertId: string
-  message: string
-}
-
 export interface AlertsState {
   /** Confirmed data only. In-flight saves live in `pending`. */
   alerts: Alert[]
   pending: Record<string, PendingSave>
   /** Notes whose save failed, kept so the user does not have to retype them. */
   failedNotes: Record<string, string>
-  toasts: Toast[]
+  /** Ids listed in the error toast. */
+  failedIds: string[]
   /** Read out by screen readers; not shown on screen. */
   announcement: string
 }
@@ -29,13 +24,13 @@ export type AlertsAction =
   | { type: 'saveStarted'; id: string; save: PendingSave }
   | { type: 'saveSucceeded'; id: string }
   | { type: 'saveFailed'; id: string }
-  | { type: 'toastDismissed'; toastId: string }
+  | { type: 'toastDismissed' }
 
 export const createInitialState = (alerts: Alert[]): AlertsState => ({
   alerts,
   pending: {},
   failedNotes: {},
-  toasts: [],
+  failedIds: [],
   announcement: '',
 })
 
@@ -60,7 +55,7 @@ export function alertsReducer(state: AlertsState, action: AlertsAction): AlertsS
         pending: { ...state.pending, [action.id]: action.save },
         failedNotes: omit(state.failedNotes, action.id),
         // A retry makes the earlier error out of date.
-        toasts: state.toasts.filter((t) => t.alertId !== action.id),
+        failedIds: state.failedIds.filter((id) => id !== action.id),
       }
     }
     case 'saveSucceeded': {
@@ -81,18 +76,11 @@ export function alertsReducer(state: AlertsState, action: AlertsAction): AlertsS
         // Dropping the pending entry is the whole rollback: `alerts` never changed.
         pending: omit(state.pending, action.id),
         failedNotes: { ...state.failedNotes, [action.id]: save.note },
-        toasts: [
-          ...state.toasts,
-          {
-            id: `${action.id}-${save.ts}`,
-            alertId: action.id,
-            message: `Could not resolve ${action.id}. The change was not saved. Try again.`,
-          },
-        ],
+        failedIds: [...state.failedIds, action.id],
       }
     }
     case 'toastDismissed':
-      return { ...state, toasts: state.toasts.filter((t) => t.id !== action.toastId) }
+      return { ...state, failedIds: [] }
   }
 }
 
